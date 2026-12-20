@@ -1,0 +1,40 @@
+mode: aviris  # synthetic | aviris
+
+paths:
+  scene_a_hdr: data/ang20180404t043418_rfl_v2s1/ang20180404t043418_corr_v2s1_img.hdr
+  scene_b_hdr: data/ang20180415t052246_rfl_v2s1/ang20180415t052246_corr_v2s1_img.hdr
+  output_dir: outputs
+
+synthetic:
+  height: 128
+  width: 128
+  bands: 135
+  n_anomalies: 40
+  seed: 42
+
+aviris:
+  scene_a:
+    name: ang20180404t043418
+    row_start: 2000
+    row_end: 2512
+    col_start: 100
+    col_end: 612
+  scene_b:
+    name: ang20180415t052246
+    row_start: 2500
+    row_end: 3012
+    col_start: 100
+    col_end: 612
+  wl_min_nm: 472.4
+  wl_max_nm: 890.0
+  nodata: -9999.0
+  drop_water_vapor_bands: true
+
+local_rx:
+  inner_radius: 2
+  outer_radius: 5
+  reg: 0.001
+
+evaluation:
+  pfa_targets: [0.001, 0.01, 0.05]
+  band_budgets: [10, 25, 45, 90]

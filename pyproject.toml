@@ -1,0 +1,23 @@
+[project]
+name = "varna"
+version = "0.1.0"
+description = "Sub-pixel hyperspectral anomaly detection & Firefly band-budget simulation"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "matplotlib",
+    "pyyaml",
+    "spectral",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

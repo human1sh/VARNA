@@ -1,0 +1,7 @@
+data/
+outputs/*.png
+outputs/*.json
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
