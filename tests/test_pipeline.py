@@ -94,3 +94,71 @@ def test_ace_and_cem_detect_known_target() -> None:
     m_cem = eval_at_fixed_pfa(gt, cem_scores, pfa_targets=(0.01,))
     assert m_ace["roc_auc"] > 0.90
     assert m_cem["roc_auc"] > 0.90
+
+
+def test_shadow_invariant_detectors_and_dual_head() -> None:
+    from src.detectors import (
+        dual_head_fusion_detector,
+        norm_ace_detector,
+        osp_detector,
+        sam_detector,
+    )
+    from src.target_injection import build_camouflage_proxy_spectrum, inject_subpixel_targets
+
+    cube, _, wl = make_synthetic_scene(h=48, w=48, bands=40, n_anomalies=0, seed=31)
+    mask = np.ones((48, 48), dtype=bool)
+    target = build_camouflage_proxy_spectrum(wl)
+    inj_sun, gt = inject_subpixel_targets(
+        cube, mask, target, alpha=0.35, n_targets=20, seed=33, shadow_scale=1.0
+    )
+    inj_shd, _ = inject_subpixel_targets(
+        cube, mask, target, alpha=0.35, n_targets=20, seed=33, shadow_scale=0.35
+    )
+
+    # Pure scalar scaling invariance for SAM & Norm-ACE
+    s_sam_1 = sam_detector(cube, target, mask)
+    s_sam_half = sam_detector(cube * 0.5, target, mask)
+    assert np.allclose(s_sam_1, s_sam_half, atol=1e-5)
+
+    s_nace_1 = norm_ace_detector(cube, target, mask)
+    s_nace_half = norm_ace_detector(cube * 0.5, target, mask)
+    assert np.allclose(s_nace_1, s_nace_half, atol=1e-4)
+
+    # OSP & Dual-Head detect both sunlit and deeply shadowed sub-pixel targets
+    for inj in (inj_sun, inj_shd):
+        s_osp = osp_detector(inj, target, n_bg_components=6, valid_mask=mask)
+        s_dual = dual_head_fusion_detector(inj, target, valid_mask=mask)
+        assert np.all(np.isfinite(s_osp)) and np.all(np.isfinite(s_dual))
+        assert eval_at_fixed_pfa(gt, s_osp, pfa_targets=(0.01,))["roc_auc"] > 0.85
+        assert eval_at_fixed_pfa(gt, s_dual, pfa_targets=(0.01,))["roc_auc"] > 0.90
+
+
+def test_cpp17_varna_kernel_parity() -> None:
+    import pytest
+    from sklearn.covariance import LedoitWolf
+
+    from src.detectors import global_rx, global_rx_fast, norm_ace_detector
+
+    try:
+        from cpp import varna_kernel  # type: ignore[import-not-found]
+    except ImportError:
+        pytest.skip("C++17 varna_kernel not built in this environment")
+
+    cube, _, wl = make_synthetic_scene(h=32, w=32, bands=24, n_anomalies=8, seed=7)
+    s_py = global_rx(cube)
+    s_fast = global_rx_fast(cube)
+    assert np.allclose(s_py, s_fast, rtol=1e-5, atol=1e-4)
+
+    pixels = cube.reshape(-1, 24).astype(np.float64)
+    p_norm = pixels / np.maximum(np.linalg.norm(pixels, axis=1, keepdims=True), 1e-12)
+    mu = p_norm.mean(axis=0)
+    inv_cov = LedoitWolf(assume_centered=False).fit(p_norm).precision_
+    t = wl.astype(np.float64)
+    t_unit = t / np.linalg.norm(t)
+    s = t_unit - mu
+    s_inv = inv_cov @ s
+    denom_s = float(s @ s_inv) + 1e-12
+
+    nace_py = norm_ace_detector(cube, t).ravel()
+    nace_cpp = varna_kernel.norm_ace_batch(pixels, mu, inv_cov, s_inv, denom_s)
+    assert np.max(np.abs(nace_py - nace_cpp)) < 1e-5
