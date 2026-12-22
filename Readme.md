@@ -3,7 +3,7 @@
 
 [![CI](https://github.com/human1sh/VARNA/actions/workflows/ci.yml/badge.svg)](https://github.com/human1sh/VARNA/actions/workflows/ci.yml)
 
-**Catching sub-pixel painted targets hidden in real Indian terrain — validated on 14 real human-annotated hyperspectral scenes, invariant under 4× canopy shadow, and accelerated by a GIL-free C++17 kernel.**
+**Real targets validated on 14 public US hyperspectral scenes (`13 ABU` + `HYDICE-urban`); Indian `AVIRIS-NG` terrain tested with synthetic camouflage-paint targets — invariant under 4× canopy shadow and accelerated by a GIL-free C++17 kernel.**
 
 *Tactical Hyperspectral ISR* pipeline for blind anomaly search, leak-free known-target counter-camouflage, shadow-invariant dual-head detection, cross-sector CFAR false-alarm control, contested-bandwidth downlink optimization, and C++17 edge execution — evaluated across:
 - **2 real NASA–ISRO 2018 AVIRIS-NG flight lines over India:**
@@ -13,7 +13,7 @@
   - **13 AVIRIS `ABU` scenes** (`abu-airport-1..4`, `abu-beach-1..4`, `abu-urban-1..5`) — real aircraft, boats, vehicles & structures
   - **`HYDICE-urban`** (`80×100×175` bands) — real airborne urban vehicle targets
 
-> **Unclassified Notice:** Built exclusively on public NASA–ISRO AVIRIS-NG, AVIRIS `ABU`, and `HYDICE` data. Synthetic olive-matte camouflage-paint proxies are used solely for controlled shadow-attenuation ablation (`1.0×` → `0.25×`). No operational, restricted, or classified military spectral libraries are used.
+> **Unclassified Notice:** Built exclusively on public NASA–ISRO AVIRIS-NG, AVIRIS `ABU`, and `HYDICE` data. Real human-annotated targets come from US `ABU` and `HYDICE-urban` scenes; Indian `AVIRIS-NG` scenes use synthetic olive-matte camouflage-paint proxies for controlled shadow-attenuation ablation (`1.0×` → `0.25×`). No operational, restricted, or classified military spectral libraries are used.
 
 ---
 
