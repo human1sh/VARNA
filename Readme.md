@@ -78,6 +78,31 @@ Target signature is computed strictly from the spatial median of the **first hal
 | **`262,144 × 45` (full `512×512`)** | `1,183.41` | **`341.82`** | **`3.46×`** | `4.26e-13` |
 | `50k × 83` | `668.57` | **`282.35`** | **`2.37×`** | **`0.0`** |
 
+### 5. Band-Count Compression (`Pd@1%`) & Tile Latency / Peak RSS (`scripts/eval_edge_and_band_ablation.py` → `outputs/edge_and_band_ablation.json`)
+Uniformly subsampled bands across all `14` real human-annotated scenes (`13 ABU` + `HYDICE-urban`):
+
+| Band Fraction (Mean Bands) | Blind `Global RX` AUC / `Pd@1%` | Holdout `CEM` AUC / `Pd@1%` | Takeaway |
+| :--- | :---: | :---: | :--- |
+| `100%` (`190.3` bands) | `0.9633` / `0.4539` | `0.8814` / `0.6535` | Full spectrum |
+| `50%` (`95.1` bands, `2× ↓`) | **`0.9637`** / `0.4556` | `0.9027` / **`0.6710`** | Better SNR/cov conditioning |
+| `25%` (`47.6` bands, `4× ↓`) | `0.9626` / **`0.4597`** | `0.9017` / `0.6437` | `4×` downlink cut, minimal drop |
+| `12.5%` (`24.1` bands, `8× ↓`) | `0.9594` / `0.4579` | **`0.9117`** / `0.6277` | `8×` downlink cut, `-0.026` `Pd@1%` |
+
+*CPU-only Python/NumPy edge budget (`resource.getrusage`):*
+- **`100×100×175` (`6.68 MB`):** `CEM p50=7.98 ms / p95=10.59 ms` · `Global RX p50=934.6 ms / p95=1,073.4 ms` · peak RSS `772.5 MB`.
+- **`512×512×83` (`83.0 MB`, AVIRIS-NG shape):** `CEM p50=473.5 ms / p95=509.8 ms` · `Global RX p50=4,357.8 ms / p95=4,421.9 ms` · peak RSS `946.6 MB`.
+
+### 6. Cross-Sensor & Degradation Transfer (`scripts/eval_cross_sensor_transfer.py` → `outputs/cross_sensor_transfer.json`)
+Macro `ROC-AUC / Pd@Pfa=1%` across all `14` real human-annotated scenes under sensor mismatch:
+
+| Regime | Blind `Global RX` | Holdout `CEM` | Holdout `DualHead` | Takeaway |
+| :--- | :---: | :---: | :---: | :--- |
+| `native` | **`0.9633 / 0.4539`** | `0.8814 / 0.6535` | `0.8760 / 0.5825` | Baseline |
+| `noise_0.02` *(lower SNR)* | `0.8571 / 0.3809` | `0.8956 / 0.5831` | **`0.9396`** `/ 0.5480` | `RX` collapses (`−0.106` AUC); `DualHead` stays robust |
+| `noise_0.05` *(heavy noise)* | `0.8226 / 0.2845` | `0.8905 / 0.4935` | **`0.9169`** `/ 0.4536` | `RX` drops `−0.141` AUC; `DualHead` leads AUC |
+| `spectral_bin_2x` | **`0.9646 / 0.4678`** | **`0.9014 / 0.6689`** | **`0.8862 / 0.5858`** | All 3 improve from better SNR/conditioning |
+| `spatial_2x_blur` | `0.9435 / 0.3849` | `0.9204 / 0.5563` | `0.8978 / 0.4647` | `Pd@1%` drops sharply across all 3 despite high AUC |
+
 ---
 
 ## AVIRIS-NG India Sector Results (`v1.0` Retained)
@@ -115,3 +140,10 @@ python3 scripts/eval_real_benchmarks.py
 python3 main.py --config configs/config.yaml
 ```
 A `Dockerfile` and GitHub Actions workflow (`.github/workflows/ci.yml`) reproduce the C++17 build, `ruff`, and full `pytest` suite automatically.
+
+---
+
+## What a Hiring Team Can Reuse Tomorrow
+- **Native Kernel:** `cpp/` GIL-free `pybind11` spectral kernel (`2.28–3.79×`, exact parity `0.0–4.26e-13`).
+- **Verified Benchmarks:** `outputs/metrics_v2_real.json` (`14` real scenes), `outputs/edge_and_band_ablation.json` (`8×` band cut + latency/peak RSS), and `outputs/cross_sensor_transfer.json` (noise/spectral/spatial degradation).
+- **Plug-and-Play Validation:** `scripts/eval_indian_aviris_targets.py` (drop in annotated Indian `AVIRIS-NG` targets; supports `--synthetic-demo --seed 7`).
