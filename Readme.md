@@ -22,7 +22,7 @@
 ### 1. Blind Anomaly Detection (0 Labels Used)
 | Detector | Macro ROC-AUC (14 scenes) | Macro `Pd @ Pfa=1%` | Notable Peaks |
 | :--- | :---: | :---: | :--- |
-| **`Global RX` (Ledoit-Wolf)** | **`0.9633`** | `0.4539` | `0.998` (`abu-beach-3`, `abu-urban-2`), `0.995` (`abu-urban-1`) |
+| **`Global RX` (Ledoit-Wolf)** | **`0.9633`** | `0.4539` *(range `0.014–1.000`)* | `0.998` (`abu-beach-3`, `abu-urban-2`); **worst `Pd@1% = 0.014` (`abu-airport-1`)** |
 | **`Subspace LRX` (PCA-10)** | `0.9244` | **`0.5286`** | `0.998` (`abu-beach-3`), **`0.997` (`HYDICE-urban`)** |
 | `PCA Reconstruction` | `0.9535` | `0.4199` | Consistent secondary baseline |
 
