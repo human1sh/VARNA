@@ -25,9 +25,9 @@ from sklearn.metrics import roc_auc_score
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from scripts.eval_real_benchmarks import load_mat_scene  # noqa: E402
-from src.detectors import cem_detector, global_rx  # noqa: E402
-from src.rx_baseline import eval_at_fixed_pfa  # noqa: E402
+from scripts.eval_real_benchmarks import load_mat_scene
+from src.detectors import cem_detector, global_rx
+from src.rx_baseline import eval_at_fixed_pfa
 
 
 def _eval_band_fraction(scenes: list[tuple[str, np.ndarray, np.ndarray]], frac: float) -> dict[str, Any]:
@@ -37,7 +37,7 @@ def _eval_band_fraction(scenes: list[tuple[str, np.ndarray, np.ndarray]], frac: 
 
     for _name, cube, gt in scenes:
         b = cube.shape[2]
-        k = max(8, int(round(b * frac)))
+        k = max(8, round(b * frac))
         idx = np.linspace(0, b - 1, k, dtype=int)
         sub = cube[:, :, idx]
         band_counts.append(len(idx))

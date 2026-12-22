@@ -23,8 +23,8 @@ from sklearn.metrics import roc_auc_score
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.detectors import cem_detector, dual_head_fusion_detector, global_rx, norm_ace_detector  # noqa: E402
-from src.rx_baseline import eval_at_fixed_pfa  # noqa: E402
+from src.detectors import cem_detector, dual_head_fusion_detector, global_rx, norm_ace_detector
+from src.rx_baseline import eval_at_fixed_pfa
 
 
 def main() -> None:
@@ -108,7 +108,7 @@ def main() -> None:
         "verification_methods": sorted(methods),
         "shape": [h, w, _b],
         "area_km2": round(area_km2, 4),
-        "n_target_px": int(len(coords)),
+        "n_target_px": len(coords),
         "blind_global_rx": {
             "roc_auc": round(float(rx_eval["roc_auc"]), 4),
             "pd_at_1pct_pfa": round(float(rx_eval["pd_at_pfa_1.0%"]), 4),

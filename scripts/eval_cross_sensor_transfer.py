@@ -22,9 +22,9 @@ from sklearn.metrics import roc_auc_score
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from scripts.eval_real_benchmarks import load_mat_scene  # noqa: E402
-from src.detectors import cem_detector, dual_head_fusion_detector, global_rx  # noqa: E402
-from src.rx_baseline import eval_at_fixed_pfa  # noqa: E402
+from scripts.eval_real_benchmarks import load_mat_scene
+from src.detectors import cem_detector, dual_head_fusion_detector, global_rx
+from src.rx_baseline import eval_at_fixed_pfa
 
 
 def _degrade(cube: np.ndarray, mode: str, seed: int = 42) -> np.ndarray:
