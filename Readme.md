@@ -38,7 +38,30 @@ Target signature is computed strictly from the spatial median of the **first hal
 | `ACE` (raw mean-centered) | `0.8034` | `0.3825` | Collapses under dark shift |
 | `OSP` (subspace projection) | `0.7428` | `0.3905` | Yes (exact `0.0000` drop) |
 
-> **Honest Takeaway:** `Norm-ACE` beats raw `ACE` by **`+0.0316` macro AUC** (winning on `10/14` real scenes). On unshadowed real scenes `CEM` leads `DualHead` slightly (`+0.0054` AUC), while under deep `0.25×` canopy shadow `DualHead` outperforms `CEM` by **`+0.2383` AUC**.
+> **Honest Takeaway:** `Norm-ACE` beats raw `ACE` by **`+0.0316` macro AUC** (winning on `10/14` real scenes). On unshadowed real scenes `CEM` beats `DualHead` on **`11/14`** scenes (`+0.0054` macro AUC); `DualHead` only wins on `3/14` (`HYDICE-urban +0.065`, `abu-beach-4 +0.041`, `abu-urban-1 +0.008`). Use **`CEM`** when illumination is stable, **`DualHead`** as shadow-invariance insurance (`+0.2383` AUC under `0.25×` canopy shadow), and **blind `Global RX` / `Subspace LRX`** when no target spectrum is available.
+
+### Per-Scene Comparison & Failure Cases (`outputs/metrics_v2_real.json`)
+*Leakage audit:* In `scripts/eval_real_benchmarks.py` (lines 141–155), `target_sig` is the spatial median of the first half (`seed_coords`) of target pixels only, and `eval_mask` strictly excludes all `seed_coords` pixels from scoring.
+
+| Scene | `N` px | Blind `GlobalRX` AUC / `Pd@1%` | Blind `SubspaceLRX` AUC / `Pd@1%` | Target `CEM` AUC / `Pd@1%` | Target `DualHead` AUC / `Pd@1%` | `DH − CEM` |
+| :--- | ---: | :---: | :---: | :---: | :---: | :---: |
+| `abu-airport-1` | 144 | `0.893` / **`0.014`** | `0.948` / `0.507` | `0.949` / `0.556` | `0.868` / **`0.069`** | **`−0.082`** |
+| `abu-airport-2` | 87 | `0.934` / `0.264` | `0.860` / `0.195` | `0.971` / `0.727` | `0.959` / `0.636` | `−0.012` |
+| `abu-airport-3` | 170 | `0.949` / `0.229` | `0.903` / `0.412` | `0.929` / `0.600` | `0.916` / `0.518` | `−0.012` |
+| `abu-airport-4` | 60 | `0.969` / `0.367` | `0.886` / `0.250` | `0.976` / `0.667` | `0.975` / `0.767` | `−0.001` |
+| `abu-beach-1` | 19 | `0.971` / `0.684` | `0.903` / `0.684` | **`0.608`** / `0.400` | **`0.606`** / `0.400` | `−0.002` |
+| `abu-beach-2` | 202 | `0.916` / **`0.040`** | `0.858` / `0.515` | `0.975` / `0.693` | `0.970` / `0.752` | `−0.005` |
+| `abu-beach-3` | 11 | `0.998` / `1.000` | `0.998` / `0.909` | `1.000` / `1.000` | `0.999` / `1.000` | `−0.001` |
+| `abu-beach-4` | 68 | `0.964` / `0.544` | `0.906` / `0.691` | `0.627` / `0.382` | `0.667` / `0.324` | **`+0.041`** |
+| `abu-urban-1` | 67 | `0.995` / `0.776` | `0.991` / `0.836` | `0.851` / `0.647` | `0.859` / `0.529` | **`+0.008`** |
+| `abu-urban-2` | 155 | `0.998` / `0.948` | `0.866` / `0.284` | `0.752` / `0.308` | `0.697` / **`0.154`** | **`−0.054`** |
+| `abu-urban-3` | 52 | `0.963` / **`0.058`** | `0.969` / `0.538` | `0.998` / `0.962` | `0.997` / `0.962` | `0.000` |
+| `abu-urban-4` | 272 | `0.983` / `0.500` | `0.940` / `0.445` | `0.943` / `0.765` | `0.927` / `0.654` | `−0.015` |
+| `abu-urban-5` | 232 | `0.968` / `0.263` | `0.916` / `0.181` | `0.965` / `0.716` | `0.961` / `0.672` | `−0.004` |
+| `HYDICE-urban` | 21 | `0.986` / `0.667` | `0.997` / `0.952` | `0.798` / `0.727` | `0.863` / `0.727` | **`+0.065`** |
+
+- **Key failure modes:** `GlobalRX` collapses at low FAR (`Pd@1% < 0.06`) on `abu-airport-1`, `abu-beach-2`, and `abu-urban-3` despite high macro AUC. `DualHead` drops sharply behind `CEM` on `abu-airport-1` (`Pd@1% 0.556 → 0.069`) and `abu-urban-2` (`0.308 → 0.154`) when `Norm-ACE` under-performs (`0.612` / `0.552`). Both target-aware methods fail on `abu-beach-1` (`0.606–0.608`, only `19` target pixels split spatially).
+- **Unproven:** No real human-annotated Indian-terrain targets yet; streaming memory/latency budget and real-world shadow ground-truth remain open.
 
 ### 3. Shadow-Invariance Stress Test (`α = 0.20`, `1.0× → 0.5× → 0.25×`)
 | Illumination | `ACE` | **`Norm-ACE`** | `CEM` | **`OSP`** | **`DualHead`** |
