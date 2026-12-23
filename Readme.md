@@ -1,4 +1,6 @@
 # VARNA `v2.0`
+
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/) [![NumPy](https://img.shields.io/badge/NumPy-Spectral%20DSP-013243.svg)](https://numpy.org/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 **V**NIR **A**nomaly, **R**eflectance & **N**arrowband **A**nalysis
 
 [![CI](https://github.com/human1sh/VARNA/actions/workflows/ci.yml/badge.svg)](https://github.com/human1sh/VARNA/actions/workflows/ci.yml)
