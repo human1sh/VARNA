@@ -1,7 +1,7 @@
-# VARNA `v2.0`
+# VARNA `v3.0`
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/) [![NumPy](https://img.shields.io/badge/NumPy-Spectral%20DSP-013243.svg)](https://numpy.org/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Case Study](https://img.shields.io/badge/Case%20Study-human1sh.github.io-d4953a.svg)](https://human1sh.github.io/projects/varna/)
-**V**NIR **A**nomaly, **R**eflectance & **N**arrowband **A**nalysis
+**V**NIR–SWIR **A**nomaly, **R**eflectance & **N**arrowband **A**nalysis
 
 [![CI](https://github.com/human1sh/VARNA/actions/workflows/ci.yml/badge.svg)](https://github.com/human1sh/VARNA/actions/workflows/ci.yml)
 
@@ -16,6 +16,23 @@
   - **`HYDICE-urban`** (`80×100×175` bands) — real airborne urban vehicle targets
 
 > **Unclassified Notice:** Built exclusively on public NASA–ISRO AVIRIS-NG, AVIRIS `ABU`, and `HYDICE` data. Real human-annotated targets come from US `ABU` and `HYDICE-urban` scenes; Indian `AVIRIS-NG` scenes use synthetic olive-matte camouflage-paint proxies for controlled shadow-attenuation ablation (`1.0×` → `0.25×`). No operational, restricted, or classified military spectral libraries are used.
+
+---
+
+## `v3.0` Full VNIR+SWIR Illumination-Invariant Sub-Pixel Unmixing (`AVIRIS-NG India`)
+
+Extending `v2.0` beyond VNIR-only (`83` bands) binary detection, `v3.0` ingests the full **VNIR+SWIR (`400–2450 nm`)** spectrum of Indian `AVIRIS-NG` (with atmospheric water-vapor band masking) and jointly recovers **sub-pixel target fill fractions ($\mathbf{a}_i$)** and **per-pixel canopy/terrain shadow scaling ($\psi_i$)** via the **Extended Linear Mixing Model (ELMM)** ($\mathbf{y}_i = \psi_i \mathbf{M}\mathbf{a}_i + \mathbf{e}_i$, $\mathbf{a}_i \ge 0, \sum a_{ik}=1$) accelerated in `cpp/varna_kernel.cpp`.
+
+### Deep Canopy Shadow (`ψ = 0.25×`) Sub-Pixel Recovery (`outputs/metrics_v3_unmixing.json`)
+| True Fill Fraction (`α`) | Classical `FCLS` MAE | **`VARNA v3.0 ELMM` MAE** | **Error Reduction** | Recovered `ψ` MAE |
+| :---: | :---: | :---: | :---: | :---: |
+| `0.15` | `0.1500` | **`0.0241`** | **`83.95%`** | `0.0119` |
+| `0.30` | `0.3000` | **`0.0345`** | **`88.50%`** | `0.0131` |
+| `0.50` | `0.5000` | **`0.0927`** | **`81.45%`** | `0.0222` |
+
+- **Full `512×512` VNIR+SWIR Tile Reconstruction:** `RMSE = 0.010681`, mean Spectral Angle Mapper `SAM = 2.8924°`.
+- **C++17 `pybind11` Kernel (`512×512` ELMM):** `29.67 s` vs. `78.30 s` NumPy (**`2.64×` speedup**), max parity diff `3.68e-6` (`a`) and `3.43e-6` (`ψ`).
+- **Visualization:** `outputs/fig17_vnir_swir_unmixing.png` (recovered illumination map $\hat{\psi}$, sub-pixel abundance map $\hat{a}_1$, and `FCLS` vs. `ELMM` shadow-attenuation curve).
 
 ---
 
@@ -137,6 +154,9 @@ ruff check . && pytest -v
 
 # Re-run 14-scene real benchmark & figures 14–16
 python3 scripts/eval_real_benchmarks.py
+
+# Re-run v3.0 full VNIR+SWIR ELMM unmixing benchmark & figure 17
+python3 scripts/eval_unmixing_v3.py
 
 # Re-run AVIRIS-NG India pipeline
 python3 main.py --config configs/config.yaml

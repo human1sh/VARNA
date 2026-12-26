@@ -38,3 +38,15 @@ local_rx:
 evaluation:
   pfa_targets: [0.001, 0.01, 0.05]
   band_budgets: [10, 25, 45, 90]
+
+aviris_swir:
+  wl_min_nm: 400.0
+  wl_max_nm: 2450.0
+  drop_water_vapor_bands: true
+  n_endmembers: 5
+  elmm:
+    max_iter: 80
+    inner_pgd_steps: 10
+    psi_min: 0.05
+    psi_max: 2.5
+    tol: 1.0e-6
